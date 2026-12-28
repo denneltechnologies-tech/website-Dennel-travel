@@ -2,34 +2,21 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { GraduationCap, Plane, FileText, MapPin } from 'lucide-react';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
+
+const SERVICE_ICONS = [
+  <GraduationCap key="grad" className="h-8 w-8" />,
+  <FileText key="file" className="h-8 w-8" />,
+  <Plane key="plane" className="h-8 w-8" />,
+  <MapPin key="map" className="h-8 w-8" />,
+];
 
 const ServicesSection = () => {
-  const services = [
-    {
-      icon: <GraduationCap className="h-8 w-8" />,
-      title: "Student Visa Processing",
-      description: "Complete guidance for international student applications",
-      features: ["Document preparation", "Application submission", "Interview coaching"]
-    },
-    {
-      icon: <FileText className="h-8 w-8" />,
-      title: "Visa Consultancy",
-      description: "Expert visa processing for all purposes",
-      features: ["Tourist visas", "Business visas", "Work permits"]
-    },
-    {
-      icon: <Plane className="h-8 w-8" />,
-      title: "Flight Booking",
-      description: "Competitive flight booking services",
-      features: ["Best prices", "Flexible dates", "Group bookings"]
-    },
-    {
-      icon: <MapPin className="h-8 w-8" />,
-      title: "Tour Packages",
-      description: "Memorable travel experiences worldwide",
-      features: ["Custom itineraries", "Group tours", "Solo adventures"]
-    }
-  ];
+  const { settings } = useSiteSettings();
+  const services = settings.services.map((s, idx) => ({
+    ...s,
+    icon: SERVICE_ICONS[idx % SERVICE_ICONS.length],
+  }));
 
   return (
     <section id="services" className="py-16 bg-gray-50">

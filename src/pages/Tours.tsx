@@ -5,10 +5,12 @@ import Footer from '@/components/Footer';
 import { TourFilters } from '@/components/tours/TourFilters';
 import { TourPackageCard } from '@/components/tours/TourPackageCard';
 import { useTours } from '@/hooks/useTours';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 import SEO from '@/components/SEO';
 
 const Tours = () => {
   const { tours } = useTours();
+  const { settings } = useSiteSettings();
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
 
   const filters = [
@@ -32,7 +34,8 @@ const Tours = () => {
   const handleBooking = (packageName: string) => {
     const whatsappMessage = `Hi! I'm interested in booking the "${packageName}" tour package. Could you please provide more details and availability?`;
     const encodedMessage = encodeURIComponent(whatsappMessage);
-    const whatsappUrl = `https://wa.me/233203446999?text=${encodedMessage}`;
+    const whatsappNumber = settings.contact.whatsappPrimary || '233203446999';
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');
   };
 

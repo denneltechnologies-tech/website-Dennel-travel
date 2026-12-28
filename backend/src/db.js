@@ -39,7 +39,21 @@ export async function initDb() {
       phone TEXT,
       message TEXT NOT NULL,
       tour_name TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      notes TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  // Safe migrations for existing deployments
+  await pool.query(`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';`);
+  await pool.query(`ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS notes TEXT;`);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
 }

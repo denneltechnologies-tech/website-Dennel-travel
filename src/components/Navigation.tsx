@@ -7,13 +7,12 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
-    { name: 'Home', href: '#home' },
-    { name: 'Services', href: '#services' },
+    { name: 'Home', href: '/#home' },
+    { name: 'Services', href: '/#services' },
     { name: 'Tours', href: '/tours' },
-    { name: 'About', href: '#about' },
-    { name: 'Team', href: '#team' },
-    { name: 'Contact', href: '#contact' },
-    { name: 'Admin', href: '/admin' },
+    { name: 'About', href: '/#about' },
+    { name: 'Team', href: '/#team' },
+    { name: 'Contact', href: '/#contact' },
   ];
 
   return (

@@ -7,8 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 
 const ContactSection = () => {
+  const { settings } = useSiteSettings();
+  const { contact } = settings;
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -34,15 +38,10 @@ Phone: ${formData.phone}
 
 Message: ${formData.message}`;
 
-    // WhatsApp numbers to send to
-    const whatsappNumbers = ['233203446999', '233509468026'];
     const encodedMessage = encodeURIComponent(whatsappMessage);
-    
-    // Send to first number (primary)
-    const whatsappUrl = `https://wa.me/${whatsappNumbers[0]}?text=${encodedMessage}`;
+    const primaryWhatsapp = contact.whatsappPrimary || '233203446999';
+    const whatsappUrl = `https://wa.me/${primaryWhatsapp}?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');
-    
-    console.log('Form submitted and WhatsApp message sent:', formData);
     
     // Reset form
     setFormData({
@@ -57,22 +56,22 @@ Message: ${formData.message}`;
     {
       icon: <Phone className="h-5 w-5" />,
       title: "Phone",
-      details: ["+233 50 946 8026", "+233 24 608 0189"]
+      details: contact.phones
     },
     {
       icon: <Mail className="h-5 w-5" />,
       title: "Email", 
-      details: ["Dennelconsult@gmail.com"]
+      details: [contact.email]
     },
     {
       icon: <MapPin className="h-5 w-5" />,
       title: "Office",
-      details: ["Accra, Ghana", "East Legon"]
+      details: contact.officeLines
     },
     {
       icon: <Clock className="h-5 w-5" />,
       title: "Hours",
-      details: ["Mon - Fri: 9AM - 6PM", "Sat: 10AM - 4PM"]
+      details: contact.hoursLines
     }
   ];
 

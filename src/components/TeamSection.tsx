@@ -1,31 +1,11 @@
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 
 const TeamSection = () => {
-  const team = [
-    {
-      name: "Nelson Adbodjah",
-      role: "Founder & Lead Consultant",
-      specialties: ["Visa Advisor", "Flight & Logistics Coordinator"],
-      description: "Years of experience in international travel consultancy and visa processing, ensuring every client's journey starts right.",
-      image: "/lovable-uploads/8705df66-2479-4ad4-bdba-be773fa534f2.png"
-    },
-    {
-      name: "Dennis Aggrey Otoo", 
-      role: "Operations Manager",
-      specialties: ["Tech & Support Officer", "Student Application Specialist"],
-      description: "Drives backend operations, from tech support to ensuring every student's application is thoroughly and professionally handled.",
-      image: "/lovable-uploads/babf70f3-2d38-4a3e-b4d1-45b81f1b1aa7.png"
-    },
-    {
-      name: "Oswald Mensah",
-      role: "Marketing & Social Media Manager", 
-      specialties: ["Digital Marketing", "Public Engagement"],
-      description: "Manages public engagement, promotions, and outreach across digital platforms—ensuring Denel stays connected and visible.",
-      image: "/lovable-uploads/e67c3271-ea48-42e8-bddc-114278c9283f.png"
-    }
-  ];
+  const { settings } = useSiteSettings();
+  const team = settings.team;
 
   return (
     <section id="team" className="py-12 sm:py-16 lg:py-20 bg-white">

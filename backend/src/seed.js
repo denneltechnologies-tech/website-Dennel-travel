@@ -151,34 +151,112 @@ const defaultTours = [
   }
 ];
 
+export const defaultSettings = {
+  hero: {
+    headline: 'Your Gateway to',
+    highlight: 'Global Opportunities',
+    subtitle: 'Expert guidance for international students, visa processing, flight booking, and memorable travel experiences.',
+    tagline: '"Connecting you to the world"',
+    backgroundImage: '/lovable-uploads/c22ee329-c37a-4295-944e-b52a4981ee44.png',
+  },
+  about: {
+    title: 'About Denel Travel & Tour',
+    paragraph1: 'We are your trusted partner in making global opportunities accessible. With years of experience in international travel consultancy, we specialize in student visa processing, travel arrangements, and tour services.',
+    paragraph2: 'Our mission is to connect you to the world by providing expert guidance, personalized service, and comprehensive support throughout your journey.',
+    image: '/lovable-uploads/c7c7b47b-a1b2-4126-8b11-328710edb068.png',
+  },
+  services: [
+    {
+      title: 'Student Visa Processing',
+      description: 'Complete guidance for international student applications',
+      features: ['Document preparation', 'Application submission', 'Interview coaching'],
+    },
+    {
+      title: 'Visa Consultancy',
+      description: 'Expert visa processing for all purposes',
+      features: ['Tourist visas', 'Business visas', 'Work permits'],
+    },
+    {
+      title: 'Flight Booking',
+      description: 'Competitive flight booking services',
+      features: ['Best prices', 'Flexible dates', 'Group bookings'],
+    },
+    {
+      title: 'Tour Packages',
+      description: 'Memorable travel experiences worldwide',
+      features: ['Custom itineraries', 'Group tours', 'Solo adventures'],
+    },
+  ],
+  team: [
+    {
+      name: 'Nelson Adbodjah',
+      role: 'Founder & Lead Consultant',
+      specialties: ['Visa Advisor', 'Flight & Logistics Coordinator'],
+      description: "Years of experience in international travel consultancy and visa processing, ensuring every client's journey starts right.",
+      image: '/lovable-uploads/8705df66-2479-4ad4-bdba-be773fa534f2.png',
+    },
+    {
+      name: 'Dennis Aggrey Otoo',
+      role: 'Operations Manager',
+      specialties: ['Tech & Support Officer', 'Student Application Specialist'],
+      description: "Drives backend operations, from tech support to ensuring every student's application is thoroughly and professionally handled.",
+      image: '/lovable-uploads/babf70f3-2d38-4a3e-b4d1-45b81f1b1aa7.png',
+    },
+    {
+      name: 'Oswald Mensah',
+      role: 'Marketing & Social Media Manager',
+      specialties: ['Digital Marketing', 'Public Engagement'],
+      description: 'Manages public engagement, promotions, and outreach across digital platforms—ensuring Denel stays connected and visible.',
+      image: '/lovable-uploads/e67c3271-ea48-42e8-bddc-114278c9283f.png',
+    },
+  ],
+  contact: {
+    phones: ['+233 50 946 8026', '+233 24 608 0189'],
+    email: 'Dennelconsult@gmail.com',
+    whatsappPrimary: '233203446999',
+    whatsappSecondary: '233509468026',
+    officeLines: ['Accra, Ghana', 'East Legon'],
+    hoursLines: ['Mon - Fri: 9AM - 6PM', 'Sat: 10AM - 4PM'],
+  },
+};
+
 export async function seedToursIfEmpty() {
   const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM tours');
-  if (rows[0].count > 0) return;
+  if (rows[0].count === 0) {
+    for (const t of defaultTours) {
+      await pool.query(
+        `INSERT INTO tours (
+          id, name, regions, duration, solo_price, group_price,
+          inclusions, description, category, image, date, currency, itinerary, highlights
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+        ON CONFLICT (id) DO NOTHING`,
+        [
+          t.id,
+          t.name,
+          JSON.stringify(t.regions || []),
+          t.duration,
+          t.soloPrice,
+          t.groupPrice,
+          JSON.stringify(t.inclusions || []),
+          t.description,
+          t.category,
+          t.image,
+          t.date || null,
+          t.currency || null,
+          t.itinerary ? JSON.stringify(t.itinerary) : null,
+          t.highlights ? JSON.stringify(t.highlights) : null,
+        ]
+      );
+    }
+    console.log(`Seeded ${defaultTours.length} default tours.`);
+  }
 
-  for (const t of defaultTours) {
+  for (const [key, value] of Object.entries(defaultSettings)) {
     await pool.query(
-      `INSERT INTO tours (
-        id, name, regions, duration, solo_price, group_price,
-        inclusions, description, category, image, date, currency, itinerary, highlights
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-      ON CONFLICT (id) DO NOTHING`,
-      [
-        t.id,
-        t.name,
-        JSON.stringify(t.regions || []),
-        t.duration,
-        t.soloPrice,
-        t.groupPrice,
-        JSON.stringify(t.inclusions || []),
-        t.description,
-        t.category,
-        t.image,
-        t.date || null,
-        t.currency || null,
-        t.itinerary ? JSON.stringify(t.itinerary) : null,
-        t.highlights ? JSON.stringify(t.highlights) : null,
-      ]
+      `INSERT INTO site_settings (key, value)
+       VALUES ($1, $2::jsonb)
+       ON CONFLICT (key) DO NOTHING`,
+      [key, JSON.stringify(value)]
     );
   }
-  console.log(`Seeded ${defaultTours.length} default tours.`);
 }

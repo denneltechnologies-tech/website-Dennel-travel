@@ -1,8 +1,12 @@
 
 import { ArrowRight, Globe, Users, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 
 const HeroSection = () => {
+  const { settings } = useSiteSettings();
+  const { hero } = settings;
+
   const handleStartJourney = () => {
     document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -16,7 +20,7 @@ const HeroSection = () => {
       {/* Background Image */}
       <div className="absolute inset-0">
         <img 
-          src="/lovable-uploads/c22ee329-c37a-4295-944e-b52a4981ee44.png"
+          src={hero.backgroundImage}
           alt="Book online travel"
           className="w-full h-full object-cover"
         />
@@ -36,14 +40,14 @@ const HeroSection = () => {
           <div className="space-y-6 sm:space-y-8 animate-fadeInUp text-gray-800">
             <div className="space-y-4">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
-                Your Gateway to 
-                <span className="text-accent block">Global Opportunities</span>
+                {hero.headline} 
+                <span className="text-accent block">{hero.highlight}</span>
               </h1>
               <p className="text-lg sm:text-xl lg:text-2xl text-gray-700 leading-relaxed">
-                Expert guidance for international students, visa processing, flight booking, and memorable travel experiences.
+                {hero.subtitle}
               </p>
               <p className="text-base sm:text-lg text-accent font-medium">
-                "Connecting you to the world"
+                {hero.tagline}
               </p>
             </div>
 

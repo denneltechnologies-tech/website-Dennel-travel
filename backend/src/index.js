@@ -3,14 +3,14 @@ import cors from 'cors';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import { pool, initDb } from './db.js';
-import { seedToursIfEmpty } from './seed.js';
+import { seedToursIfEmpty, defaultSettings } from './seed.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
 const JWT_SECRET = process.env.JWT_SECRET || 'dennel_travel_dev_secret_change_me';
-const ADMIN_PIN = process.env.ADMIN_PIN || '123456';
+const ENV_ADMIN_PIN = process.env.ADMIN_PIN || '123456';
 
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
@@ -52,6 +52,14 @@ function requireAdmin(req, res, next) {
   }
 }
 
+async function getCurrentAdminPin() {
+  const { rows } = await pool.query(`SELECT value FROM site_settings WHERE key = 'admin_pin'`);
+  if (rows.length > 0 && rows[0].value?.pin) {
+    return String(rows[0].value.pin);
+  }
+  return String(ENV_ADMIN_PIN);
+}
+
 app.get('/api/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -61,13 +69,85 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
-app.post('/api/auth/login', (req, res) => {
-  const { pin } = req.body || {};
-  if (!pin || String(pin) !== String(ADMIN_PIN)) {
-    return res.status(401).json({ error: 'Incorrect PIN' });
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { pin } = req.body || {};
+    const currentPin = await getCurrentAdminPin();
+    if (!pin || String(pin) !== currentPin) {
+      return res.status(401).json({ error: 'Incorrect PIN' });
+    }
+    const token = jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '12h' });
+    res.json({ token });
+  } catch (err) {
+    res.status(500).json({ error: 'Login failed' });
   }
-  const token = jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '12h' });
-  res.json({ token });
+});
+
+app.post('/api/auth/change-pin', requireAdmin, async (req, res) => {
+  try {
+    const { currentPin, newPin } = req.body || {};
+    const activePin = await getCurrentAdminPin();
+    if (!currentPin || String(currentPin) !== activePin) {
+      return res.status(401).json({ error: 'Current PIN is incorrect' });
+    }
+    if (!newPin || String(newPin).trim().length < 4) {
+      return res.status(400).json({ error: 'New PIN must be at least 4 characters' });
+    }
+    await pool.query(
+      `INSERT INTO site_settings (key, value, updated_at)
+       VALUES ('admin_pin', $1::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
+      [JSON.stringify({ pin: String(newPin).trim() })]
+    );
+    res.json({ message: 'Admin PIN updated successfully' });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to update PIN' });
+  }
+});
+
+// Public site settings (excludes admin_pin)
+app.get('/api/settings', async (_req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT key, value FROM site_settings WHERE key <> 'admin_pin'`
+    );
+    const result = { ...defaultSettings };
+    for (const row of rows) {
+      result[row.key] = row.value;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error('GET /api/settings error:', err);
+    res.status(500).json({ error: 'Failed to load site settings' });
+  }
+});
+
+app.put('/api/settings', requireAdmin, async (req, res) => {
+  try {
+    const updates = req.body || {};
+    const allowedKeys = ['hero', 'about', 'services', 'team', 'contact'];
+    for (const key of allowedKeys) {
+      if (updates[key] !== undefined) {
+        await pool.query(
+          `INSERT INTO site_settings (key, value, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (key) DO UPDATE SET value = $2::jsonb, updated_at = NOW()`,
+          [key, JSON.stringify(updates[key])]
+        );
+      }
+    }
+    const { rows } = await pool.query(
+      `SELECT key, value FROM site_settings WHERE key <> 'admin_pin'`
+    );
+    const result = { ...defaultSettings };
+    for (const row of rows) {
+      result[row.key] = row.value;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error('PUT /api/settings error:', err);
+    res.status(500).json({ error: 'Failed to update settings' });
+  }
 });
 
 app.get('/api/tours', async (_req, res) => {
@@ -184,8 +264,8 @@ app.post('/api/inquiries', async (req, res) => {
       return res.status(400).json({ error: 'Name, email, and message are required' });
     }
     const { rows } = await pool.query(
-      `INSERT INTO inquiries (name, email, phone, message, tour_name)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO inquiries (name, email, phone, message, tour_name, status)
+       VALUES ($1, $2, $3, $4, $5, 'pending')
        RETURNING *`,
       [name, email, phone || null, message, tourName || null]
     );
@@ -203,6 +283,40 @@ app.get('/api/inquiries', requireAdmin, async (_req, res) => {
   } catch (err) {
     console.error('GET /api/inquiries error:', err);
     res.status(500).json({ error: 'Failed to load inquiries' });
+  }
+});
+
+app.patch('/api/inquiries/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, notes } = req.body || {};
+    const { rows } = await pool.query(
+      `UPDATE inquiries
+       SET status = COALESCE($2, status),
+           notes = COALESCE($3, notes)
+       WHERE id = $1
+       RETURNING *`,
+      [id, status ?? null, notes ?? null]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Inquiry not found' });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to update inquiry' });
+  }
+});
+
+app.delete('/api/inquiries/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { rowCount } = await pool.query('DELETE FROM inquiries WHERE id = $1', [id]);
+    if (rowCount === 0) {
+      return res.status(404).json({ error: 'Inquiry not found' });
+    }
+    res.status(204).send();
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete inquiry' });
   }
 });
 
