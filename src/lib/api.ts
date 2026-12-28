@@ -39,3 +39,22 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   return res.json() as Promise<T>;
 }
+
+export async function uploadImage(file: File): Promise<{ url: string; filename: string }> {
+  const token = getAdminToken();
+  const formData = new FormData();
+  formData.append('image', file);
+
+  const res = await fetch(`${API_BASE}/api/upload`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody.error || `Upload failed with status ${res.status}`);
+  }
+
+  return res.json();
+}

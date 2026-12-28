@@ -1,10 +1,12 @@
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Clock, MapPin, ChevronDown, ChevronUp, Calendar, List } from 'lucide-react';
 import { TourPackage } from '@/types/tour';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface TourPackageCardProps {
   tour: TourPackage;
@@ -15,9 +17,9 @@ export const TourPackageCard = ({ tour, onBooking }: TourPackageCardProps) => {
   const [showAllRegions, setShowAllRegions] = useState(false);
   const [showAllInclusions, setShowAllInclusions] = useState(false);
   const [showItinerary, setShowItinerary] = useState(false);
+  const { formatPrice } = useCurrency();
 
   const isCalendar = tour.category === 'calendar';
-  const currencySymbol = tour.currency === 'GHS' ? 'GHS ' : '$';
 
   return (
     <Card className="hover:shadow-lg transition-shadow overflow-hidden">
@@ -111,17 +113,17 @@ export const TourPackageCard = ({ tour, onBooking }: TourPackageCardProps) => {
           {isCalendar ? (
             <div className="flex justify-between items-center">
               <span className="text-sm text-muted-foreground">Per Person:</span>
-              <span className="font-bold text-lg text-primary">{currencySymbol}{tour.soloPrice}</span>
+              <span className="font-bold text-lg text-primary">{formatPrice(tour.soloPrice)}</span>
             </div>
           ) : (
             <>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm text-muted-foreground">Solo Price:</span>
-                <span className="font-semibold">${tour.soloPrice}</span>
+                <span className="font-semibold">{formatPrice(tour.soloPrice)}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Group (2-5 ppl):</span>
-                <span className="font-semibold text-secondary">${tour.groupPrice}</span>
+                <span className="font-semibold text-secondary">{formatPrice(tour.groupPrice)}</span>
               </div>
             </>
           )}
@@ -200,13 +202,15 @@ export const TourPackageCard = ({ tour, onBooking }: TourPackageCardProps) => {
           </div>
         )}
 
-        {/* Book Button */}
-        <Button 
-          className="w-full" 
-          onClick={() => onBooking(tour.name)}
-        >
-          Book Now via WhatsApp
-        </Button>
+        {/* Book / Details Buttons */}
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" asChild className="w-full">
+            <Link to={`/tours/${tour.id}`}>View Details</Link>
+          </Button>
+          <Button className="w-full" onClick={() => onBooking(tour.name)}>
+            Quick WhatsApp
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

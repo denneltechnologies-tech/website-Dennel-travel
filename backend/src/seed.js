@@ -11,7 +11,11 @@ const defaultTours = [
     inclusions: ['Transportation', 'Entry fees', 'Guided tour', 'Lunch'],
     description: 'Explore Ghana\'s poignant history at Cape Coast and Elmina Castles, UNESCO World Heritage sites, plus a walk through historic Elmina town.',
     category: 'heritage',
-    image: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=800&q=80'
+    image: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=800&q=80',
+    highlights: ['Cape Coast Castle UNESCO Tour', 'Elmina Castle & St. George\'s Fort', 'Local Coastal Lunch'],
+    itinerary: [
+      { day: 'Day 1', items: [{ time: '07:00 AM', activity: 'Pick-up from Accra and scenic drive along the coast' }, { time: '10:00 AM', activity: 'Guided tour of Cape Coast Castle & Museum' }, { time: '01:00 PM', activity: 'Oceanfront lunch in Elmina' }, { time: '02:30 PM', activity: 'Elmina Castle & historic fishing harbor walk' }, { time: '05:00 PM', activity: 'Return journey to Accra' }] }
+    ]
   },
   {
     id: '2',
@@ -23,7 +27,11 @@ const defaultTours = [
     inclusions: ['Transportation', 'Canopy walkway fee', 'Castle entry', 'Lunch'],
     description: 'Experience the thrilling Kakum National Park canopy walkway suspended 40 meters above the rainforest, combined with a historical tour of Cape Coast Castle.',
     category: 'nature',
-    image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80'
+    image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80',
+    highlights: ['7-bridge Rainforest Canopy Walkway', 'Cape Coast Castle Heritage Tour', 'Rainforest Nature Hike'],
+    itinerary: [
+      { day: 'Day 1', items: [{ time: '06:30 AM', activity: 'Depart Accra for Central Region' }, { time: '09:30 AM', activity: 'Kakum National Park Canopy Walkway' }, { time: '12:30 PM', activity: 'Lunch at Hans Cottage Botel' }, { time: '02:00 PM', activity: 'Cape Coast Castle guided tour' }, { time: '05:00 PM', activity: 'Depart for Accra' }] }
+    ]
   },
   {
     id: '3',
@@ -218,7 +226,68 @@ export const defaultSettings = {
     officeLines: ['Accra, Ghana', 'East Legon'],
     hoursLines: ['Mon - Fri: 9AM - 6PM', 'Sat: 10AM - 4PM'],
   },
+  currencies: {
+    base: 'USD',
+    rates: {
+      USD: 1,
+      GHS: 15.5,
+      EUR: 0.92,
+      GBP: 0.79,
+    },
+  },
+  payments: {
+    paystackPublicKey: '',
+    paystackEnabled: false,
+  },
 };
+
+const defaultReviews = [
+  {
+    tour_id: '1',
+    tour_name: 'Cape Coast & Elmina Heritage Tour',
+    customer_name: 'Kwame Boateng',
+    rating: 5,
+    comment: 'An unforgettable cultural and historical experience. Our guide was knowledgeable and the transport was punctual and comfortable.',
+    approved: true,
+  },
+  {
+    tour_id: '6',
+    tour_name: 'Mole National Park Safari',
+    customer_name: 'Sarah Jenkins',
+    rating: 5,
+    comment: 'Seeing elephants up close on the walking safari was magical! Denel handled our flights, lodge, and game drives seamlessly.',
+    approved: true,
+  },
+  {
+    tour_id: null,
+    tour_name: 'Student Visa Processing',
+    customer_name: 'Abena Mensah',
+    rating: 5,
+    comment: 'They guided me through every step of my UK student visa application and interview prep. Approved on the first try!',
+    approved: true,
+  },
+];
+
+const defaultPosts = [
+  {
+    title: 'First-Time Visitor Guide to Ghana: Visas, Packing & Must-See Sites',
+    slug: 'first-time-visitor-guide-ghana',
+    excerpt: 'Everything you need to know before landing in Accra — from Yellow Fever vaccination and visa requirements to currency tips and top heritage sites.',
+    content: `Planning your first trip to Ghana? Whether you are visiting for Detty December, Panafest, or a private safari at Mole National Park, proper preparation makes all the difference.\n\n1. Entry Requirements: Most visitors require a valid passport (at least 6 months validity), a Ghanaian tourist visa, and an International Certificate of Vaccination for Yellow Fever.\n\n2. Currency & Payments: The local currency is the Ghana Cedi (GHS). Mobile Money (MTN MoMo) and cards are widely accepted in Accra, though carrying some cash for local markets is helpful.\n\n3. Top Experiences: Don't miss Cape Coast & Elmina Castles, Kakum National Park's canopy walkway, Aburi Botanical Gardens, and a vibrant city tour of Jamestown and Kwame Nkrumah Memorial Park.`,
+    cover_image: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=1000&q=80',
+    category: 'Travel Guide',
+    published: true,
+  },
+  {
+    title: '2026 International Student Visa Checklist: Documents You Need',
+    slug: 'student-visa-checklist-2026',
+    excerpt: 'Avoid common visa delays with our step-by-step document checklist for UK, US, Canada, and European university admissions.',
+    content: `Securing a student visa starts months before your embassy appointment. Here is our essential checklist:\n\n- Valid international passport\n- Official Offer Letter / CAS / I-20 from your institution\n- Academic transcripts and degree certificates\n- Proof of financial support (bank statements or scholarship letter)\n- Statement of Purpose (SOP) and interview preparation\n\nNeed personalized coaching? Book a consultation with our Student Visa team in East Legon, Accra, or via WhatsApp.`,
+    cover_image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80',
+    category: 'Visa Tips',
+    published: true,
+  },
+];
 
 export async function seedToursIfEmpty() {
   const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM tours');
@@ -227,8 +296,8 @@ export async function seedToursIfEmpty() {
       await pool.query(
         `INSERT INTO tours (
           id, name, regions, duration, solo_price, group_price,
-          inclusions, description, category, image, date, currency, itinerary, highlights
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+          inclusions, description, category, image, gallery, date, currency, itinerary, highlights
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
         ON CONFLICT (id) DO NOTHING`,
         [
           t.id,
@@ -241,6 +310,7 @@ export async function seedToursIfEmpty() {
           t.description,
           t.category,
           t.image,
+          JSON.stringify(t.gallery || []),
           t.date || null,
           t.currency || null,
           t.itinerary ? JSON.stringify(t.itinerary) : null,
@@ -258,5 +328,27 @@ export async function seedToursIfEmpty() {
        ON CONFLICT (key) DO NOTHING`,
       [key, JSON.stringify(value)]
     );
+  }
+
+  const revCount = await pool.query('SELECT COUNT(*)::int AS count FROM reviews');
+  if (revCount.rows[0].count === 0) {
+    for (const r of defaultReviews) {
+      await pool.query(
+        `INSERT INTO reviews (tour_id, tour_name, customer_name, rating, comment, approved)
+         VALUES ($1,$2,$3,$4,$5,$6)`,
+        [r.tour_id, r.tour_name, r.customer_name, r.rating, r.comment, r.approved]
+      );
+    }
+  }
+
+  const postCount = await pool.query('SELECT COUNT(*)::int AS count FROM posts');
+  if (postCount.rows[0].count === 0) {
+    for (const p of defaultPosts) {
+      await pool.query(
+        `INSERT INTO posts (title, slug, excerpt, content, cover_image, category, published)
+         VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (slug) DO NOTHING`,
+        [p.title, p.slug, p.excerpt, p.content, p.cover_image, p.category, p.published]
+      );
+    }
   }
 }

@@ -1,4 +1,3 @@
-
 export interface ItineraryItem {
   time: string;
   activity: string;
@@ -20,6 +19,7 @@ export interface TourPackage {
   description: string;
   category: 'heritage' | 'nature' | 'safari' | 'culture' | 'calendar';
   image: string;
+  gallery?: string[];
   date?: string;
   currency?: string;
   itinerary?: ItineraryDay[];

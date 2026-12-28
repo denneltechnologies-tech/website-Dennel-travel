@@ -39,12 +39,24 @@ export interface ContactSettings {
   hoursLines: string[];
 }
 
+export interface CurrencySettings {
+  base: string;
+  rates: Record<string, number>;
+}
+
+export interface PaymentSettings {
+  paystackPublicKey: string;
+  paystackEnabled: boolean;
+}
+
 export interface SiteSettings {
   hero: HeroSettings;
   about: AboutSettings;
   services: ServiceItem[];
   team: TeamMember[];
   contact: ContactSettings;
+  currencies?: CurrencySettings;
+  payments?: PaymentSettings;
 }
 
 export const defaultSiteSettings: SiteSettings = {
@@ -113,6 +125,14 @@ export const defaultSiteSettings: SiteSettings = {
     whatsappSecondary: '233509468026',
     officeLines: ['Accra, Ghana', 'East Legon'],
     hoursLines: ['Mon - Fri: 9AM - 6PM', 'Sat: 10AM - 4PM'],
+  },
+  currencies: {
+    base: 'USD',
+    rates: { USD: 1, GHS: 15.5, EUR: 0.92, GBP: 0.79 },
+  },
+  payments: {
+    paystackPublicKey: '',
+    paystackEnabled: false,
   },
 };
 
