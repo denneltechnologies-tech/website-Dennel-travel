@@ -44,7 +44,26 @@ const Blog = () => {
   if (slug) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <SEO title={post ? `${post.title} - Denel Travel` : 'Travel Guide'} description={post?.excerpt} />
+        <SEO
+          title={post ? `${post.title} - Denel Travel` : 'Travel Guide'}
+          description={post?.excerpt}
+          image={post?.cover_image}
+          url={post ? `https://denneltravelandtour.com/blog/${post.slug}` : 'https://denneltravelandtour.com/blog'}
+          type="article"
+          jsonLd={
+            post
+              ? {
+                  '@context': 'https://schema.org',
+                  '@type': 'Article',
+                  headline: post.title,
+                  description: post.excerpt,
+                  image: post.cover_image,
+                  datePublished: post.created_at,
+                  author: { '@type': 'Organization', name: 'Denel Travel and Tour' },
+                }
+              : undefined
+          }
+        />
         <Navigation />
         <div className="pt-24 pb-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <Button variant="ghost" asChild>

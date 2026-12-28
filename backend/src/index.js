@@ -118,6 +118,47 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
+app.get('/api/sitemap.xml', async (_req, res) => {
+  try {
+    const base = 'https://denneltravelandtour.com';
+    const today = new Date().toISOString().split('T')[0];
+    const [toursRes, postsRes] = await Promise.all([
+      pool.query('SELECT id, updated_at FROM tours ORDER BY id ASC'),
+      pool.query('SELECT slug, updated_at FROM posts WHERE published = true ORDER BY created_at DESC'),
+    ]);
+
+    const urls = [
+      { loc: `${base}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+      { loc: `${base}/tours`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${base}/blog`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+      ...toursRes.rows.map((t) => ({
+        loc: `${base}/tours/${encodeURIComponent(t.id)}`,
+        lastmod: t.updated_at ? new Date(t.updated_at).toISOString().split('T')[0] : today,
+        changefreq: 'weekly',
+        priority: '0.8',
+      })),
+      ...postsRes.rows.map((p) => ({
+        loc: `${base}/blog/${encodeURIComponent(p.slug)}`,
+        lastmod: p.updated_at ? new Date(p.updated_at).toISOString().split('T')[0] : today,
+        changefreq: 'monthly',
+        priority: '0.7',
+      })),
+    ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join('\n')}\n</urlset>`;
+
+    res.set('Content-Type', 'application/xml');
+    res.send(xml);
+  } catch (err) {
+    res.status(500).send('Failed to generate sitemap');
+  }
+});
+
 // Image Upload Endpoint
 app.post('/api/upload', requireAdmin, upload.single('image'), (req, res) => {
   if (!req.file) {
@@ -182,7 +223,7 @@ app.get('/api/settings', async (_req, res) => {
 app.put('/api/settings', requireAdmin, async (req, res) => {
   try {
     const updates = req.body || {};
-    const allowedKeys = ['hero', 'about', 'services', 'team', 'contact', 'currencies', 'payments'];
+    const allowedKeys = ['hero', 'about', 'services', 'team', 'contact', 'currencies', 'payments', 'seo'];
     for (const key of allowedKeys) {
       if (updates[key] !== undefined) {
         await pool.query(

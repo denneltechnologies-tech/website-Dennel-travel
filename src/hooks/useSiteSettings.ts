@@ -49,6 +49,10 @@ export interface PaymentSettings {
   paystackEnabled: boolean;
 }
 
+export interface SeoSettings {
+  googleSiteVerification?: string;
+}
+
 export interface SiteSettings {
   hero: HeroSettings;
   about: AboutSettings;
@@ -57,6 +61,7 @@ export interface SiteSettings {
   contact: ContactSettings;
   currencies?: CurrencySettings;
   payments?: PaymentSettings;
+  seo?: SeoSettings;
 }
 
 export const defaultSiteSettings: SiteSettings = {

@@ -20,6 +20,7 @@ import { useSiteSettings, SiteSettings } from '@/hooks/useSiteSettings';
 import { TourPackage } from '@/types/tour';
 import { apiFetch, getAdminToken, setAdminToken, clearAdminToken } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import SEO from '@/components/SEO';
 
 interface Inquiry {
   id: number;
@@ -313,6 +314,7 @@ const Admin = () => {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-muted flex items-center justify-center p-4">
+        <SEO title="Admin Portal - Denel Travel" noIndex />
         <div className="bg-card rounded-xl shadow-lg p-8 w-full max-w-sm text-center space-y-6">
           <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
             <Lock className="h-8 w-8 text-primary" />
@@ -342,6 +344,7 @@ const Admin = () => {
 
   return (
     <div className="min-h-screen bg-muted">
+      <SEO title="Admin Portal - Denel Travel" noIndex />
       <header className="bg-card border-b sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -642,6 +645,24 @@ const Admin = () => {
                 <Save className="h-4 w-4 mr-2" /> {savingSettings ? 'Saving...' : 'Save All Changes'}
               </Button>
             </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Google Search Console Verification</CardTitle>
+                <CardDescription>Paste your Google verification meta content token to verify ownership in Search Console</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Label>google-site-verification Token</Label>
+                <Input
+                  placeholder="e.g. abc123xyz..."
+                  value={draftSettings.seo?.googleSiteVerification || ''}
+                  onChange={(e) => setDraftSettings({
+                    ...draftSettings,
+                    seo: { ...(draftSettings.seo || {}), googleSiteVerification: e.target.value.trim() },
+                  })}
+                />
+              </CardContent>
+            </Card>
 
             <Card>
               <CardHeader><CardTitle>Currency Exchange Rates (Base: 1 USD)</CardTitle></CardHeader>

@@ -208,7 +208,26 @@ const TourDetail = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <SEO title={`${tour.name} - Denel Travel and Tour`} description={tour.description} />
+      <SEO
+        title={`${tour.name} - Denel Travel and Tour`}
+        description={tour.description}
+        image={tour.image}
+        url={`https://denneltravelandtour.com/tours/${tour.id}`}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'TouristTrip',
+          name: tour.name,
+          description: tour.description,
+          image: tour.image,
+          touristType: 'Sightseeing, Cultural, Safari',
+          offers: {
+            '@type': 'Offer',
+            price: tour.soloPrice,
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+          },
+        }}
+      />
       <Navigation />
 
       <div className="pt-24 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
