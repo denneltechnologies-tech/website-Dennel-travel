@@ -1,0 +1,7 @@
+# Redirect rules for Netlify
+/*    /index.html   200
+
+# SEO friendly redirects
+/tour-packages    /tours    301
+/packages         /tours    301
+/admin-panel      /admin    301
